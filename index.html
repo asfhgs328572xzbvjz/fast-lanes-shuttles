@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>קו 862 בזמן אמת</title>
+<title>שאטלים · נתיבים מהירים</title>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="apple-mobile-web-app-title" content="862 הבורסה">
+<meta name="apple-mobile-web-app-title" content="שאטלים">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -40,9 +40,13 @@ document.documentElement.dataset.theme=savedTheme862()||autoTheme862(Date.now())
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,"Segoe UI",Arial,sans-serif;display:grid;grid-template-rows:auto minmax(0,1fr);position:fixed;inset:0;overflow:hidden}
 button,input,select{font:inherit;color:inherit}
 header{background:var(--navy);color:#fff;padding:calc(10px + env(safe-area-inset-top)) calc(18px + env(safe-area-inset-right)) 10px calc(18px + env(safe-area-inset-left));display:flex;align-items:center;gap:14px}
-.num{background:var(--pink);font-weight:800;font-size:34px;line-height:1;border-radius:12px;padding:6px 14px 8px}
+.num{flex:none;background:var(--pink);font-weight:800;font-size:34px;line-height:1;border-radius:12px;padding:6px 14px 8px}
 h1{margin:0;font-size:22px;line-height:1.15;font-weight:700}
-#theme{margin-inline-start:auto}
+.hd{flex:1;min-width:0}
+#pick{display:flex;align-items:center;gap:12px;max-width:100%;background:none;border:0;padding:0;color:#fff;font:inherit;cursor:pointer;text-align:start}
+#pick .ttl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pick svg{flex:none;opacity:.8}
+#pick:hover svg{opacity:1}
 .hbtn{width:44px;height:44px;flex:none;border-radius:12px;border:0;background:rgba(255,255,255,.12);color:#fff;display:grid;place-items:center;cursor:pointer}
 
 .hbtn:hover{background:rgba(255,255,255,.22)}
@@ -72,6 +76,26 @@ aside{grid-area:aside;overflow:auto;background:var(--panel);border-inline-end:1p
 :root[data-theme=dark] .bus.out,:root[data-theme=dark] #track .sb.out{color:#0e1130}
 .pop{position:fixed;z-index:2000;top:64px;inset-inline-end:12px;width:min(340px,calc(100vw - 24px));background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:0 12px 32px rgba(0,0,0,.3)}
 .pop[hidden]{display:none}
+.picker{position:fixed;inset:0;z-index:3000;background:var(--bg);color:var(--ink);overflow:auto;padding:calc(18px + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom))}
+.picker[hidden]{display:none}
+.pk{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.pkh{display:flex;align-items:center;gap:12px}
+.pkh img{border-radius:12px;flex:none}
+.pkh b{display:block;font-size:22px;line-height:1.2;font-weight:800}
+.pkh span{color:var(--mute);font-size:15px}
+.pkx{margin-inline-start:auto;width:44px;height:44px;flex:none;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:18px;cursor:pointer}
+.hubs{display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--panel)}
+.hubs button{flex:1;min-height:48px;border:0;border-radius:10px;background:none;color:var(--ink);font:700 17px Rubik,sans-serif;cursor:pointer}
+.hubs button[aria-pressed=true]{background:var(--card);color:var(--pink);box-shadow:0 1px 5px rgba(0,0,0,.15)}
+.plines{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pl{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:14px;border:1.5px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);text-align:start;cursor:pointer;font:inherit}
+.pl:hover{border-color:var(--pink)}
+.pl .n{background:var(--pink);color:#fff;font-weight:800;font-size:22px;line-height:1.2;border-radius:10px;padding:2px 10px}
+.pl b{font-size:18px;line-height:1.25}
+.pl small{color:var(--mute);font-size:13px}
+.pl.cur{border-color:var(--pink);box-shadow:0 0 0 3px color-mix(in srgb,var(--pink) 25%,transparent)}
+.rem{display:flex;align-items:center;gap:10px;font-size:16px;cursor:pointer}
+.rem input{width:22px;height:22px;accent-color:var(--pink);margin:0}
 .pop .sub{display:block;margin-top:10px;padding-top:8px;border-top:1px solid var(--line)}
 .pop a{color:var(--pink)}
 .pop .ver{display:block;margin-top:8px;font-size:11px;color:var(--mute)}
@@ -177,18 +201,25 @@ aside{grid-area:aside;overflow:auto;background:var(--panel);border-inline-end:1p
 </head>
 <body>
 <header>
- <div class="num">862</div>
- <h1>הבורסה</h1>
+ <h1 class="hd"><button id="pick" aria-haspopup="dialog" title="החלפת מתחם או קו"><span class="num"></span><span class="ttl"></span><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h1>
  <button id="theme" class="hbtn" aria-label="מעבר למצב לילה"></button>
 </header>
 <div id="infoBox" class="pop" role="dialog" aria-labelledby="infoT" hidden>
  <b id="infoT">איך מחושב המיקום?</b>
- <p>באיילון האוטובוסים לא משדרים מיקום, לכן שם המיקום מחושב לפי זמן נסיעה רגיל (כ־14 דקות לכל כיוון) ומסומן בעיגול מקווקו <span class="dash" aria-hidden="true"></span>. בבורסה המיקום מתעדכן מדיווחים, בערך כל 80 שניות.</p>
+ <p>בנתיב המהיר האוטובוסים לא משדרים מיקום, לכן שם המיקום מחושב לפי זמן נסיעה רגיל (כ־<span id="infoMin">15</span> דקות לכל כיוון) ומסומן בעיגול מקווקו <span class="dash" aria-hidden="true"></span>. <span id="infoDest">באזור התחנות</span> המיקום מתעדכן מדיווחים, בערך כל דקה וחצי.</p>
  <b class="sub">בדיקת תחנות</b>
  <p>בכל פתיחה האפליקציה בודקת את רשימת התחנות מול נתוני משרד התחבורה. אם תחנה נוספה, בוטלה או זזה, תופיע הודעה והמפה תתעדכן. סגירה זמנית (עבודות, אירוע) בדרך כלל לא מופיעה בנתונים, ועליה מודיעים בחלק "עדכונים" בדף הבית של <a href="https://20fl.co.il/" target="_blank" rel="noopener">נתיבים מהירים</a>.</p>
  <p class="chk" id="chk">בודק את התחנות מול נתוני משרד התחבורה…</p>
  <button class="btn" id="infoX">הבנתי</button>
- <small class="ver">גרסה 12.12.2026 · 23:30</small>
+ <small class="ver">גרסה 13.12.2026 · כל הקווים</small>
+</div>
+<div id="picker" class="picker" role="dialog" aria-modal="true" aria-labelledby="pkT" hidden>
+ <div class="pk">
+  <div class="pkh"><img src="icon-192.png" alt="" width="52" height="52"><div><b id="pkT">שאטלים · נתיבים מהירים</b><span>בחרו מתחם וקו</span></div><button id="pkX" class="pkx" aria-label="סגירה" hidden>✕</button></div>
+  <div class="hubs" id="hubs" role="group" aria-label="מתחם"></div>
+  <div class="plines" id="plines"></div>
+  <label class="rem"><input type="checkbox" id="remember" checked> שמור את הבחירה שלי לפעם הבאה</label>
+ </div>
 </div>
 <div id="alert" class="alert" role="alert" hidden>
  <b>שינוי בתחנות הקו</b>
@@ -217,11 +248,17 @@ aside{grid-area:aside;overflow:auto;background:var(--panel);border-inline-end:1p
  </div>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="lines.js"></script>
 <script>
-{
+function startApp(LN,HUB){
 const API='https://open-bus-stride-api.hasadna.org.il', TZ='Asia/Jerusalem';
-const D={"stops":[{"seq":1,"code":"3770","name":"חנה וסע ראשל''צ/איסוף שאטלים","lat":31.96928,"lon":34.75476},{"seq":2,"code":"28567","name":"דרך בגין/יצחק מודעי","lat":32.08548,"lon":34.80036},{"seq":3,"code":"3174","name":"אהליאב/ היצירה ","lat":32.08744,"lon":34.80242},{"seq":4,"code":"21197","name":"ביאליק/תובל","lat":32.08828,"lon":34.80462},{"seq":5,"code":"26255","name":"דרך אבא הלל/ביאליק","lat":32.08697,"lon":34.80539},{"seq":6,"code":"20801","name":"ת.רק''ל אבא הלל/דרך ז'בוטינסקי","lat":32.08301,"lon":34.80216},{"seq":7,"code":"20029","name":"זיסמן/דרך בגין","lat":32.08409,"lon":34.80051},{"seq":8,"code":"4237","name":"יעקב דורי/דרך מנחם בגין","lat":32.08508,"lon":34.79943},{"seq":9,"code":"3769","name":"חנה וסע ראשל''צ/הורדה שאטלים ","lat":31.96945,"lon":34.75539}],"shape":[[31.96932,34.7548],[31.96903,34.75496],[31.97006,34.75475],[31.97023,34.75503],[31.96987,34.75554],[31.9695,34.75595],[31.96902,34.75662],[31.96873,34.75709],[31.96849,34.75751],[31.96819,34.75808],[31.96777,34.7587],[31.96753,34.75897],[31.96709,34.75908],[31.9668,34.75884],[31.96677,34.75834],[31.96701,34.75805],[31.96752,34.75785],[31.96838,34.75753],[31.96876,34.75745],[31.97411,34.75631],[31.97456,34.75623],[31.97504,34.75616],[31.97575,34.75609],[31.97687,34.75606],[31.97783,34.75605],[31.97862,34.75614],[31.97947,34.75623],[31.97999,34.75631],[31.98116,34.75652],[31.98227,34.75671],[31.98296,34.75682],[31.9835,34.75691],[31.9842,34.75702],[31.98496,34.75716],[31.9856,34.75725],[31.98629,34.75737],[31.98714,34.75751],[31.98807,34.75766],[31.98924,34.75783],[31.99006,34.75795],[31.99132,34.75813],[31.99182,34.7582],[31.99446,34.75858],[31.99692,34.75893],[31.99811,34.75907],[31.99876,34.75918],[31.99935,34.75928],[31.99998,34.75939],[32.00088,34.75958],[32.00126,34.75966],[32.00277,34.76006],[32.00534,34.76082],[32.00588,34.76099],[32.0072,34.76138],[32.00828,34.76166],[32.00973,34.76202],[32.01013,34.76208],[32.01063,34.76214],[32.01161,34.76219],[32.01496,34.76226],[32.01569,34.76226],[32.01622,34.76225],[32.01812,34.76211],[32.01853,34.76207],[32.01893,34.76202],[32.01933,34.76195],[32.02006,34.76179],[32.02099,34.76155],[32.02195,34.76133],[32.02304,34.76109],[32.02341,34.76101],[32.02417,34.76087],[32.02492,34.76077],[32.02565,34.76069],[32.0263,34.76065],[32.02686,34.76066],[32.02758,34.76068],[32.02915,34.76068],[32.02984,34.76062],[32.03025,34.76054],[32.0307,34.76044],[32.03121,34.7603],[32.03192,34.76005],[32.03257,34.75986],[32.03306,34.75978],[32.03363,34.75972],[32.03431,34.75976],[32.03478,34.7598],[32.03528,34.75989],[32.03566,34.76001],[32.03603,34.76014],[32.03648,34.76034],[32.03684,34.76056],[32.03722,34.76086],[32.03749,34.7612],[32.03773,34.7616],[32.03792,34.76201],[32.03806,34.76242],[32.03816,34.76294],[32.03819,34.76346],[32.03814,34.76405],[32.03802,34.76457],[32.03782,34.76523],[32.03759,34.7659],[32.03727,34.76686],[32.03701,34.76766],[32.03689,34.768],[32.03664,34.76872],[32.0365,34.76908],[32.03617,34.77001],[32.03601,34.77051],[32.03589,34.77094],[32.03573,34.77177],[32.0357,34.77268],[32.03575,34.77345],[32.03582,34.77387],[32.03602,34.7747],[32.03627,34.77537],[32.03643,34.77572],[32.03681,34.77647],[32.03699,34.77679],[32.03752,34.77761],[32.0379,34.77817],[32.03817,34.77855],[32.0384,34.77888],[32.03866,34.7792],[32.03896,34.77954],[32.03927,34.77992],[32.03969,34.7804],[32.04007,34.78083],[32.04052,34.78131],[32.04095,34.78175],[32.04124,34.78198],[32.04169,34.78231],[32.04207,34.78254],[32.04244,34.78275],[32.04308,34.78303],[32.04368,34.7832],[32.04408,34.7833],[32.04447,34.78337],[32.0458,34.78365],[32.04691,34.78391],[32.04816,34.78426],[32.04955,34.7846],[32.05052,34.78486],[32.05092,34.78495],[32.05156,34.78505],[32.05224,34.7851],[32.0527,34.78513],[32.05335,34.78518],[32.05413,34.78523],[32.05482,34.78528],[32.05542,34.78536],[32.05591,34.78545],[32.05653,34.78562],[32.05703,34.7858],[32.05744,34.78594],[32.05922,34.78654],[32.05984,34.78671],[32.06041,34.7869],[32.06086,34.78705],[32.06144,34.7873],[32.06195,34.78758],[32.06231,34.78781],[32.06263,34.78808],[32.06289,34.7883],[32.06327,34.78868],[32.06358,34.78905],[32.0638,34.78933],[32.06456,34.79035],[32.06496,34.79087],[32.06539,34.79129],[32.06584,34.79165],[32.06626,34.79195],[32.06662,34.79217],[32.06736,34.79254],[32.06791,34.79277],[32.06846,34.79295],[32.06897,34.79311],[32.06954,34.79324],[32.0701,34.79334],[32.07073,34.79342],[32.07139,34.79347],[32.07266,34.79356],[32.07376,34.79362],[32.07432,34.7937],[32.07502,34.79389],[32.07544,34.79405],[32.07575,34.7942],[32.07624,34.79445],[32.07657,34.79469],[32.07684,34.79492],[32.07842,34.79643],[32.0793,34.79721],[32.07967,34.79747],[32.07997,34.79764],[32.08021,34.79776],[32.0803,34.7978],[32.08047,34.79788],[32.08066,34.79797],[32.08083,34.79803],[32.08103,34.7981],[32.0815,34.79822],[32.08171,34.79828],[32.08228,34.79849],[32.08252,34.79856],[32.08339,34.79865],[32.08377,34.79878],[32.08402,34.79887],[32.08495,34.79918],[32.08489,34.79965],[32.08488,34.79982],[32.0849,34.80007],[32.08501,34.80012],[32.08516,34.80019],[32.0854,34.80028],[32.08555,34.80033],[32.08568,34.80038],[32.08587,34.80045],[32.08594,34.80056],[32.08601,34.80064],[32.08608,34.80072],[32.08614,34.8008],[32.0862,34.80086],[32.08631,34.80093],[32.08637,34.80107],[32.08647,34.80124],[32.08659,34.80142],[32.0867,34.80152],[32.08736,34.802],[32.08734,34.80211],[32.08739,34.80218],[32.08748,34.8023],[32.0875,34.80255],[32.0875,34.80267],[32.08749,34.80287],[32.08747,34.80299],[32.08727,34.80353],[32.08738,34.80361],[32.08755,34.80374],[32.08781,34.80406],[32.08794,34.80411],[32.08807,34.80414],[32.0882,34.80418],[32.0883,34.80428],[32.08835,34.80437],[32.08834,34.80453],[32.0883,34.80471],[32.08822,34.8049],[32.08809,34.80518],[32.08793,34.80547],[32.08777,34.80571],[32.08769,34.80582],[32.08758,34.80586],[32.08736,34.80581],[32.08702,34.8055],[32.08693,34.80542],[32.08621,34.80493],[32.08563,34.80444],[32.08512,34.80396],[32.08486,34.80374],[32.08463,34.80356],[32.08439,34.8034],[32.08422,34.8033],[32.08381,34.80321],[32.08362,34.80318],[32.08342,34.80316],[32.08322,34.80315],[32.08312,34.80309],[32.08306,34.803],[32.08296,34.80286],[32.08296,34.80256],[32.08297,34.80171],[32.08301,34.80145],[32.08305,34.80132],[32.0831,34.80123],[32.08323,34.80113],[32.08348,34.80101],[32.08363,34.80092],[32.08384,34.80077],[32.08394,34.80074],[32.08405,34.8005],[32.0841,34.8004],[32.08413,34.80029],[32.08424,34.80004],[32.08436,34.79997],[32.08457,34.79994],[32.08466,34.79998],[32.08486,34.80006],[32.08501,34.80012],[32.08499,34.79998],[32.085,34.79972],[32.08502,34.79954],[32.08504,34.79937],[32.08507,34.79926],[32.08525,34.79828],[32.08512,34.79823],[32.08501,34.79818],[32.08462,34.79804],[32.08424,34.79796],[32.08388,34.79788],[32.0836,34.79781],[32.08341,34.79778],[32.08308,34.79774],[32.08281,34.7977],[32.08229,34.79769],[32.08209,34.79769],[32.08189,34.79766],[32.08132,34.79755],[32.0811,34.79748],[32.08094,34.79743],[32.08074,34.79734],[32.08055,34.79726],[32.08,34.79694],[32.07965,34.7967],[32.07939,34.79647],[32.07906,34.79617],[32.07846,34.7956],[32.07793,34.79509],[32.0776,34.79475],[32.07716,34.79437],[32.07682,34.79411],[32.07642,34.79385],[32.076,34.79359],[32.07559,34.79339],[32.07503,34.79319],[32.07461,34.79307],[32.07418,34.79299],[32.07366,34.79293],[32.07309,34.7929],[32.07169,34.7928],[32.07125,34.79278],[32.07085,34.79273],[32.0704,34.7927],[32.06983,34.79261],[32.06931,34.79249],[32.06883,34.79234],[32.06834,34.79216],[32.06786,34.79197],[32.06752,34.79183],[32.0671,34.7916],[32.06671,34.79136],[32.066,34.79082],[32.06574,34.7906],[32.06539,34.79026],[32.0648,34.78955],[32.06415,34.78868],[32.06361,34.7881],[32.06315,34.78766],[32.06272,34.78733],[32.06235,34.7871],[32.06183,34.78679],[32.06137,34.78658],[32.06062,34.78631],[32.06026,34.7862],[32.05939,34.78593],[32.05855,34.78568],[32.05704,34.78525],[32.05641,34.78506],[32.05593,34.78492],[32.05544,34.78476],[32.05503,34.78464],[32.05428,34.78449],[32.05382,34.78445],[32.05293,34.78439],[32.05207,34.78439],[32.05163,34.7844],[32.05103,34.78442],[32.05038,34.78439],[32.0498,34.78431],[32.04886,34.78413],[32.04779,34.78386],[32.04709,34.78367],[32.04555,34.7833],[32.04517,34.78322],[32.04461,34.78311],[32.044,34.78295],[32.04338,34.78273],[32.04304,34.78257],[32.0426,34.78233],[32.04209,34.78202],[32.04163,34.78171],[32.04124,34.78141],[32.0409,34.78111],[32.04055,34.78079],[32.04018,34.78043],[32.03992,34.78013],[32.03943,34.77953],[32.03913,34.77916],[32.03888,34.77882],[32.03867,34.77852],[32.03845,34.77821],[32.03823,34.77789],[32.03797,34.77752],[32.03765,34.77706],[32.0374,34.77666],[32.03716,34.77624],[32.037,34.77594],[32.03668,34.77529],[32.03653,34.77495],[32.03639,34.77454],[32.03622,34.77394],[32.0361,34.77314],[32.03608,34.77257],[32.0361,34.77212],[32.0362,34.77144],[32.03633,34.77089],[32.03648,34.77041],[32.03664,34.76999],[32.03687,34.76947],[32.03707,34.76906],[32.03742,34.76833],[32.03757,34.76799],[32.03777,34.76743],[32.03803,34.76666],[32.03818,34.76615],[32.03829,34.76572],[32.03843,34.76492],[32.03848,34.76446],[32.03852,34.76393],[32.03854,34.76346],[32.03851,34.76293],[32.03841,34.76235],[32.03825,34.76185],[32.03804,34.76138],[32.03786,34.76108],[32.03756,34.76066],[32.03732,34.76042],[32.03693,34.76014],[32.03664,34.75994],[32.0363,34.75977],[32.03589,34.7596],[32.03545,34.75948],[32.035,34.75937],[32.03438,34.75931],[32.0337,34.75931],[32.0331,34.75935],[32.03265,34.75941],[32.03221,34.75953],[32.03172,34.75971],[32.03129,34.75985],[32.03066,34.76001],[32.03018,34.76012],[32.02947,34.76023],[32.02901,34.76026],[32.02856,34.76027],[32.02785,34.76028],[32.02724,34.76028],[32.02654,34.76031],[32.02495,34.76041],[32.02436,34.76048],[32.02395,34.76054],[32.02353,34.76061],[32.02301,34.7607],[32.02255,34.76081],[32.02197,34.76097],[32.0211,34.76118],[32.02031,34.76133],[32.01903,34.76158],[32.01863,34.76165],[32.01821,34.7617],[32.01771,34.76167],[32.0168,34.76168],[32.01636,34.7617],[32.01575,34.76171],[32.01523,34.76171],[32.01436,34.76172],[32.01141,34.76168],[32.01069,34.76169],[32.01026,34.76165],[32.00961,34.76156],[32.00896,34.76141],[32.00833,34.76122],[32.0076,34.76103],[32.00683,34.76083],[32.0062,34.76065],[32.00338,34.75982],[32.00243,34.75955],[32.00145,34.7593],[32.00097,34.75917],[31.99692,34.75851],[31.99577,34.75835],[31.99421,34.75815],[31.99263,34.75789],[31.99221,34.75783],[31.99055,34.75753],[31.98956,34.75735],[31.98823,34.75708],[31.98751,34.75698],[31.98514,34.7566],[31.98364,34.75639],[31.98315,34.75632],[31.98218,34.75617],[31.98156,34.75609],[31.98081,34.75598],[31.98,34.75589],[31.97958,34.75583],[31.97864,34.7557],[31.97786,34.75563],[31.9773,34.75563],[31.97675,34.7556],[31.97508,34.75568],[31.97305,34.75582],[31.9726,34.75582],[31.97171,34.75583],[31.97118,34.75583],[31.97046,34.75596],[31.96972,34.75594],[31.96928,34.75598],[31.96889,34.75606],[31.96815,34.75621],[31.96796,34.75592],[31.96856,34.75579],[31.96888,34.75563],[31.96925,34.75543],[31.96946,34.75533]]};
+const D={stops:LN.stops,shape:LN.shape};
 const $=s=>document.querySelector(s);
+/* line wording: "לבורסה", "בבורסה", "לראשל״צ" */
+const pre=(c,n)=>c+(n.startsWith('ה')?n.slice(1):n);
+const toDest=pre('ל',LN.name), inDest=pre('ב',LN.name), toHub='ל'+HUB.short;
+$('#pick .num').textContent=LN.num;$('#pick .ttl').textContent=LN.name;
+document.title=`קו ${LN.num} · ${LN.name}`;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -233,15 +270,23 @@ for(let i=1;i<S.length;i++)cum.push(cum[i-1]+dist(S[i-1],S[i]));
 const clean=n=>n.replace(/''/g,'״').replace(/\s*\/\s*/g,' / ').trim();
 /* where each stop sits along the route (searching forward, so the two P&R stops land at the start and the end) */
 function placeStops(list){
- let j0=0;
- const out=list.map(s=>{
-  const p=[s.lat,s.lon];let k=-1;
-  for(let i=j0;i<S.length;i++)if(dist(S[i],p)<80){k=i;break}
-  if(k<0){let b=1e12;for(let i=j0;i<S.length;i++){const d=dist(S[i],p);if(d<b){b=d;k=i}}}
-  j0=k;return{...s,code:String(s.code),name:clean(s.name),at:cum[k]};
+ /* the official distance along the route (shape_dist_traveled) anchors each stop; it is then refined to the
+    nearest road segment within 400 m of that point. Without it, search forward from the previous stop. */
+ const proj=(i,p)=>{const a=S[i-1],c=S[i],cx=Math.cos(a[0]*rad),ux=(c[1]-a[1])*cx,uy=c[0]-a[0],px=(p[1]-a[1])*cx,py=p[0]-a[0],L2=ux*ux+uy*uy,t=L2?Math.max(0,Math.min(1,(px*ux+py*uy)/L2)):0;return{d:6371000*rad*Math.hypot(px-t*ux,py-t*uy),at:cum[i-1]+t*(cum[i]-cum[i-1])}};
+ const tot=list.at(-1).sdt, k=tot?cum.at(-1)/tot:null;
+ let prev=0;
+ const out=list.map((s,n)=>{
+  const p=[s.lat,s.lon], g=n===0?0:(k&&s.sdt!=null?s.sdt*k:null);
+  let best=null;
+  for(let i=1;i<S.length;i++){
+   if(g!=null?(cum[i]<g-400||cum[i-1]>g+400):cum[i]<prev)continue;
+   const q=proj(i,p);if(!best||q.d<best.d)best=q;
+  }
+  const at=best?best.at:(g??prev);prev=at;
+  return{...s,code:String(s.code),name:clean(s.name),at};
  });
- if(/חנה וסע/.test(out[0].name))out[0].name='חנה וסע ראשון לציון (עלייה)';
- if(/חנה וסע/.test(out.at(-1).name))out[out.length-1].name='חנה וסע ראשון לציון (ירידה)';
+ if(/חנה וסע/.test(out[0].name))out[0].name=`חנה וסע ${HUB.name} (עלייה)`;
+ if(/חנה וסע/.test(out.at(-1).name))out[out.length-1].name=`חנה וסע ${HUB.name} (ירידה)`;
  return out;
 }
 let stops=placeStops(D.stops), END, LOOP0, LOOP1, changed=new Set();
@@ -291,16 +336,16 @@ const yOf=d=>{d=Math.max(0,Math.min(END,d??0));for(let i=1;i<stops.length;i++)if
 const phase=(d,v)=>{
  if(d==null)return{k:'out',t:'בדרך'};
  if(d<150)return{k:'out',t:v?'יוצא מהחניון':'ממתין ליציאה'};
- if(d<LOOP0-250)return{k:'out',t:'בדרך לבורסה'};
- if(d<LOOP1-40)return{k:'loop',t:'בסבב הבורסה'};
+ if(d<LOOP0-250)return{k:'out',t:'בדרך '+toDest};
+ if(d<LOOP1-40)return{k:'loop',t:'בסבב '+LN.name};
  if(d>END-200)return{k:'back',t:'הגיע לחניון'};
- return{k:'back',t:'חוזר לראשל״צ'};
+ return{k:'back',t:'חוזר '+toHub};
 };
 const nextStop=d=>stops.find(s=>s.at>(d??0)+40);
 /* buses send no positions on the Ayalon: outbound reports stop after the lot and resume at the Bursa, and the
    ride ends in the data after the last Bursa stop. Measured on 10.12.2026: lot -> first Bursa stop takes a median
    14.2 min (12-19), about 68 km/h. The same speed is assumed for the way back, which has no reports at all. */
-const VHW=68/3.6;
+const VHW=LN.vhw;
 const onOut=d=>d>=150&&d<LOOP0-50, onRet=d=>d>=LOOP1-40&&d<END-200;
 const km=m=>m<950?`${Math.round(m/50)*50} מ׳`:`${(m/1000).toFixed(1)} ק״מ`;
 const dep=b=>b.start?`${(b.d??0)<150?'יציאה':'יצא'} ב־${fT.format(b.start)}`:'';
@@ -312,11 +357,11 @@ const fYMD=new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'numeric',month:'2-
 const ymd=ms=>fYMD.format(ms);
 const ageTxt=s=>(s=Math.max(0,s))<60?`לפני ${s} שנ׳`:`לפני ${Math.round(s/60)} דק׳`;
 /* ---------- data ---------- */
-let lineRefs=[44913,44914], routeIds=[], gtfsDate='';
+let lineRefs=LN.refs.slice(), routeIds=[], gtfsDate='';
 const getJSON=async u=>{const r=await fetch(u);if(!r.ok)throw new Error('HTTP '+r.status);return r.json()};
 async function resolveLines(){
  try{
-  const r=await getJSON(`${API}/gtfs_routes/list?route_short_name=862&date_from=${ymd(Date.now()-14*864e5)}&limit=100&order_by=date%20desc`);
+  const r=await getJSON(`${API}/gtfs_routes/list?route_short_name=${LN.num}&date_from=${ymd(Date.now()-14*864e5)}&limit=100&order_by=date%20desc`);
   const ok=r.filter(x=>x.operator_ref===39);
   if(ok.length){const last=ok.filter(x=>x.date===ok[0].date), refs=[...new Set(last.map(x=>x.line_ref))];if(refs.length)lineRefs=refs;routeIds=last.map(x=>x.id);gtfsDate=ok[0].date}
  }catch(e){}
@@ -400,7 +445,7 @@ const BUS='<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><p
 const sbs=new Map();
 function buildStrip(){
  const n=stops.length, pct=x=>(x*100).toFixed(2)+'%';
- const segs=[['out',0,1,'בדרך לבורסה','איילון צפון','הלוך'],['loop',1,n-2,'סבב הבורסה','','בורסה'],['back',n-2,n-1,'חזרה לראשל״צ','איילון דרום','חזור']];
+ const segs=[['out',0,1,'בדרך '+toDest,HUB.sub[0],'הלוך'],['loop',1,n-2,'סבב '+LN.name,'',LN.short],['back',n-2,n-1,'חזרה '+toHub,HUB.sub[1],'חזור']];
  $('#track').innerHTML=segs.map(([k,a,b])=>`<i class="ln ${k}" style="top:${pct(LY[a])};height:${pct(LY[b]-LY[a])}"></i>`).join('')
   +stops.map((s,i)=>{const pr=i===0||i===n-1;return `<span class="st${pr?' pr':''}${changed.has(s.code)?' chg':''}" style="top:${pct(LY[i])}" title="${esc((pr?'':i+'. ')+s.name)}">${pr?'P':i}</span>`}).join('')
   +segs.map(([k,a,b,t,sub,sh])=>`<button class="fb ${k}" data-k="${k}" aria-pressed="false" style="top:${pct((LY[a]+LY[b])/2)}" title="הצג במפה: ${t}${sub?' · '+sub:''}">${FOC}<span class="l">${t}</span><span class="s">${sh}</span>${sub?`<small>${sub}</small>`:''}</button>`).join('')
@@ -438,7 +483,7 @@ function place(list,smooth,dt){
   seen.add(b.veh);
   let o=marks.get(b.veh);
   if(!o){
-   o={m:L.marker([b.lat,b.lon],{icon:L.divIcon({className:'',html:'<div class="bus"><i></i>862</div>',iconSize:[34,34]}),zIndexOffset:1000}).addTo(map),lat:b.lat,lon:b.lon,ds:b.d??0};
+   o={m:L.marker([b.lat,b.lon],{icon:L.divIcon({className:'',html:`<div class="bus"><i></i>${LN.num}</div>`,iconSize:[34,34]}),zIndexOffset:1000}).addTo(map),lat:b.lat,lon:b.lon,ds:b.d??0};
    o.m.bindTooltip('',{direction:'top',offset:[0,-18]});
    o.m.on('click',()=>select(b.veh,false));
    marks.set(b.veh,o);
@@ -477,13 +522,13 @@ function renderList(list,ref){
  else html=[...list].sort((a,b)=>(b.d??0)-(a.d??0)).map(b=>{
   const ph=phase(b.d,b.v), ns=nextStop(b.d), pct=Math.max(0,Math.min(100,(b.d??0)/END*100));
   const bits=[];
-  if(b.hw)bits.push('מיקום משוער · אין דיווחים מהאיילון');
+  if(b.hw)bits.push('מיקום משוער · אין דיווחים מהנתיב המהיר');
   else if(b.v!=null)bits.push(`${b.v} קמ״ש`);
   if(mode==='live')bits.push((!b.hw&&b.adv>20?'מיקום משוער · ':'')+'דיווח אחרון '+ageTxt(Math.max(0,Math.round((ref-b.t)/1000))));
   return `<button class="card${sel===b.veh?' sel':''}" data-v="${esc(b.veh)}">
    <div class="top"><span class="dot ${ph.k}"></span><b>${dep(b)||'אוטובוס'}</b><span class="ph">${ph.t}</span></div>
    <div class="prog"><i class="${ph.k}" style="width:${pct.toFixed(1)}%"></i>${ticks}</div>
-   <div class="meta">${ns&&(b.d??0)>=150?`התחנה הבאה: <strong>${esc(ns.name)}</strong> · עוד ${km(ns.at-(b.d??0))}`:ns?`יציאה לכיוון <strong>הבורסה</strong>`:'בסוף המסלול'}</div>
+   <div class="meta">${ns&&(b.d??0)>=150?`התחנה הבאה: <strong>${esc(ns.name)}</strong> · עוד ${km(ns.at-(b.d??0))}`:ns?`יציאה לכיוון <strong>${esc(LN.name)}</strong>`:'בסוף המסלול'}</div>
    <div class="meta">${bits.join(' · ')}</div>
   </button>`;
  }).join('');
@@ -493,14 +538,14 @@ let lastHtml='';
 function emptyHtml(){return''}
 
 /* ---------- operating hours (Sun-Thu) ---------- */
-const PER=[[360,390,15],[390,600,5],[600,870,15],[870,1170,5],[1170,1365,15]], S0=360, S1=1365;
+const PER=LN.per, S0=PER[0][0], S1=PER.at(-1)[1];
 const DAYS=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
 const hm=m=>`${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`;
 function service(){
  const t=Date.now(), w=new Date(ymd(t)+'T12:00:00Z').getUTCDay(), [hh,mi]=fT.format(t).split(':').map(Number), m=hh*60+mi;
- const day=w<=4, i=day?PER.findIndex(p=>m>=p[0]&&m<p[1]):-1;
+ const day=LN.days.includes(w), i=day?PER.findIndex(p=>m>=p[0]&&m<p[1]):-1;
  let nx='';
- if(i<0){if(day&&m<S0)nx='היום ב־06:00';else{let k=1;while((w+k)%7>4)k++;nx=k===1?'מחר ב־06:00':`ביום ${DAYS[(w+k)%7]} ב־06:00`}}
+ if(i<0){if(day&&m<S0)nx=`היום ב־${hm(S0)}`;else{let k=1;while(!LN.days.includes((w+k)%7)&&k<8)k++;nx=(k===1?'מחר':`ביום ${DAYS[(w+k)%7]}`)+` ב־${hm(S0)}`}}
  return{w,m,day,i,nx};
 }
 function renderSched(){
@@ -508,7 +553,7 @@ function renderSched(){
  $('#sched').classList.toggle('on',on);
  if(on){const p=PER[s.i],n=PER[s.i+1];$('#schNow').textContent=`פועל עכשיו · כל ${p[2]} דקות`;$('#schSub').textContent=n?`עד ${hm(p[1])}, אחר כך כל ${n[2]}`:`עד ${hm(p[1])}, סוף השירות`}
  else{$('#schNow').textContent='הקו לא פועל עכשיו';$('#schSub').textContent=`הנסיעה הראשונה ${s.nx}`}
- $('#days').innerHTML=DAYS.map((d,k)=>`<span class="${k>4?'off':''}${k===s.w?' today':''}" title="יום ${d}${k>4?' · אין שירות':''}">${'אבגדהוש'[k]}׳</span>`).join('');
+ $('#days').innerHTML=DAYS.map((d,k)=>`<span class="${LN.days.includes(k)?'':'off'}${k===s.w?' today':''}" title="יום ${d}${LN.days.includes(k)?'':' · אין שירות'}">${'אבגדהוש'[k]}׳</span>`).join('');
  const pc=m=>((m-S0)/(S1-S0)*100).toFixed(2);
  $('#tl').innerHTML=PER.map((p,k)=>{const w=(p[1]-p[0])/(S1-S0)*100;return `<i class="f${p[2]}${k===s.i?' cur':''}" style="width:${w.toFixed(2)}%" title="${hm(p[0])}–${hm(p[1])} · כל ${p[2]} דק׳">${w>10?`כל ${p[2]} דק׳`:''}</i>`}).join('');
  const bounds=[S0,...PER.map(p=>p[1])];
@@ -585,7 +630,7 @@ async function officialStops(rid){
  const r=await getJSON(`${API}/gtfs_rides/list?gtfs_route_id=${rid}&limit=1&order_by=start_time%20asc`);
  if(!r.length)return null;
  const s=await getJSON(`${API}/gtfs_ride_stops/list?gtfs_ride_ids=${r[0].id}&limit=100&order_by=stop_sequence%20asc`);
- return s.length?s.map(x=>({seq:x.stop_sequence,code:String(x.gtfs_stop__code),name:x.gtfs_stop__name,lat:x.gtfs_stop__lat,lon:x.gtfs_stop__lon})):null;
+ return s.length?s.map(x=>({seq:x.stop_sequence,code:String(x.gtfs_stop__code),name:x.gtfs_stop__name,lat:x.gtfs_stop__lat,lon:x.gtfs_stop__lon,sdt:x.shape_dist_traveled})):null;
 }
 function diffStops(base,off){
  const out=[], codes=new Set(), bc=new Map(base.map(s=>[String(s.code),s])), oc=new Map(off.map(s=>[s.code,s]));
@@ -616,12 +661,16 @@ async function checkStops(){
   $('#chk').innerHTML=`נמצאו שינויים בתחנות לפי ${src}:<br>`+list.join('<br>');
   $('#alertList').innerHTML=list.map(m=>`<li>${m}</li>`).join('');
   $('#alertSrc').textContent=`לפי ${src}. המפה והרצועה עודכנו, והתחנות שהשתנו מסומנות בכתום.`;
-  const sig=list.join('|');let ack=null;try{ack=localStorage.getItem('s862ack')}catch(e){}
+  const sig=list.join('|');let ack=null;try{ack=localStorage.getItem('s'+LN.num+'ack')}catch(e){}
   if(ack!==sig)$('#alert').hidden=false;
-  $('#alertX').onclick=()=>{$('#alert').hidden=true;try{localStorage.setItem('s862ack',sig)}catch(e){}};
+  $('#alertX').onclick=()=>{$('#alert').hidden=true;try{localStorage.setItem('s'+LN.num+'ack',sig)}catch(e){}};
  }catch(e){}
 }
 setInterval(async()=>{await resolveLines();checkStops()},6*3600e3);
+
+$('#infoMin').textContent=Math.round((LN.stops[1].sdt||15000)/VHW/60);
+$('#infoDest').textContent=inDest;
+$('#pick').addEventListener('click',()=>openPicker(true));
 
 /* info popover */
 {
@@ -636,6 +685,39 @@ setInterval(async()=>{await resolveLines();checkStops()},6*3600e3);
  document.addEventListener('keydown',e=>{if(e.key==='Escape')show(false)});
 }
 resolveLines().then(()=>{renderList([],Date.now());pollLive();checkStops()});
+}
+
+/* ---------- start: saved line, or the hub / line picker ---------- */
+const FL=window.FL_DATA;
+const hmm=m=>`${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`;
+const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
+let current=null, hubSel=null;
+function openPicker(canClose){
+ const pk=document.getElementById('picker');
+ hubSel=hubSel||(current?FL.lines[current].hub:FL.hubs[0].id);
+ document.getElementById('remember').checked=store.get('fl_rem')!=='0';
+ const draw=()=>{
+  document.getElementById('hubs').innerHTML=FL.hubs.map(hb=>`<button data-h="${hb.id}" aria-pressed="${hb.id===hubSel}">${hb.name}</button>`).join('');
+  const hub=FL.hubs.find(x=>x.id===hubSel);
+  document.getElementById('plines').innerHTML=hub.lines.map(id=>{const l=FL.lines[id];return `<button class="pl${id===current?' cur':''}" data-l="${id}"><span class="n">${l.num}</span><b>${l.name}</b><small><bdi dir="ltr">${hmm(l.per[0][0])}–${hmm(l.per.at(-1)[1])}</bdi></small></button>`}).join('');
+ };
+ draw();
+ document.getElementById('hubs').onclick=e=>{const b=e.target.closest('button');if(b){hubSel=b.dataset.h;draw()}};
+ document.getElementById('plines').onclick=e=>{
+  const b=e.target.closest('.pl');if(!b)return;
+  const id=b.dataset.l, rem=document.getElementById('remember').checked;
+  store.set('fl_rem',rem?'1':'0');store.set('fl_line',rem?id:null);
+  if(id===current){pk.hidden=true;return}
+  location.hash='l'+id;location.reload();
+ };
+ const x=document.getElementById('pkX');x.hidden=!canClose;x.onclick=()=>{pk.hidden=true};
+ pk.hidden=false;
+}
+{
+ const fromHash=(location.hash.match(/^#l(\d{3})$/)||[])[1], saved=store.get('fl_line');
+ current=fromHash&&FL.lines[fromHash]?fromHash:saved&&FL.lines[saved]?saved:null;
+ if(current){const l=FL.lines[current];startApp(l,FL.hubs.find(x=>x.id===l.hub))}
+ else openPicker(false);
 }
 </script>
 </body>

@@ -293,6 +293,7 @@ let stops=placeStops(D.stops), END, LOOP0, LOOP1, changed=new Set();
 function setEnds(){END=stops.at(-1).at;LOOP0=stops[1].at;LOOP1=stops[stops.length-2].at}
 setEnds();
 const TOT=cum.at(-1);
+const part=(a,b)=>{a=Math.max(0,a);b=Math.min(TOT,b);const q=x=>{const z=posAt(x);return[z.lat,z.lon]};return[q(a),...S.filter((p,i)=>cum[i]>a&&cum[i]<b),q(b)]};
 function posAt(x){
  x=Math.max(0,Math.min(TOT,x));
  let lo=0,hi=cum.length-1;
@@ -377,7 +378,7 @@ async function locs(from,to,limit){
 const map=L.map('map',{zoomSnap:.5}).fitBounds(S,{padding:[30,30]});
 const mob=matchMedia('(max-width:899px)');
 /* on a phone the map opens on the Bursa, where the stops are */
-if(mob.matches)map.fitBounds(S.filter((p,i)=>cum[i]>=LOOP0-200&&cum[i]<=LOOP1+200),{padding:[14,14]});
+if(mob.matches)map.fitBounds(part(LOOP0-200,LOOP1+200),{padding:[14,14]});
 const mapRO=new ResizeObserver(()=>map.invalidateSize());mapRO.observe($('#map'));
 const casing=L.polyline(S,{color:'#fff',weight:9,opacity:.85,interactive:false}).addTo(map);
 const route=L.polyline(S,{color:'#1c2163',weight:5,interactive:false}).addTo(map);
@@ -433,7 +434,7 @@ function setFocus(k){
  document.querySelectorAll('#track .fb').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));
  route.setStyle({opacity:k?.35:1});
  if(!k){hl.remove();return}
- const[a,b]=segRange(k), pts=S.filter((p,i)=>cum[i]>=a-5&&cum[i]<=b+5);
+ const[a,b]=segRange(k), pts=part(a,b);
  hl.setLatLngs(pts).setStyle({color:cssVar(k)}).addTo(map);
  map.fitBounds(pts,{padding:[40,40]});
 }

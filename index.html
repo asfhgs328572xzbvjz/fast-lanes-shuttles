@@ -115,11 +115,21 @@ aside{grid-area:aside;overflow:auto;background:var(--panel);border-inline-end:1p
 .pill{margin-inline-start:auto;background:var(--pink);color:#fff;border-radius:999px;padding:1px 10px;font-size:13px;font-weight:500;white-space:nowrap}
 .pill:empty{display:none}
 #track .fb .s{display:none}
+.vsw{position:absolute;z-index:1000;top:10px;right:10px;display:flex;gap:2px;padding:3px;border-radius:12px;background:var(--card);border:1px solid var(--line);box-shadow:0 1px 6px rgba(0,0,0,.3)}
+.vsw button{min-height:38px;padding:0 13px;border:0;border-radius:9px;background:none;color:var(--ink);font:500 14px Rubik,sans-serif;cursor:pointer}
+.vsw button[aria-pressed=true]{background:var(--pink);color:#fff;font-weight:700}
+.none{font-size:14px;color:var(--mute);padding:4px 2px}
 #map{position:absolute;inset:0;background:light-dark(#e9eaee,#1a1d33)}
 #status{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute)}
 #status i{width:10px;height:10px;border-radius:50%;background:#9aa0c4;flex:none}
 #status.ok i{background:#19b86b;animation:pulse 1.6s infinite}
 #status.err i{background:#d33}
+#stxt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25}
+#stxt small{display:block;font-size:12px;overflow:hidden;text-overflow:ellipsis}
+.rbtn{width:36px;height:36px;flex:none;border-radius:50%;border:1.5px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}
+.rbtn:hover{border-color:var(--pink);color:var(--pink)}
+.rbtn.busy svg{animation:spin .9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
 @keyframes pulse{50%{box-shadow:0 0 0 6px rgba(25,184,107,.2)}}
 .dot{width:12px;height:12px;border-radius:50%;display:inline-block;flex:none;vertical-align:-1px}
 .dot.out,.prog i.out{background:var(--out)}.dot.loop,.prog i.loop{background:var(--loop)}.dot.back,.prog i.back{background:var(--back)}
@@ -185,16 +195,18 @@ aside{grid-area:aside;overflow:auto;background:var(--panel);border-inline-end:1p
  #track .fb .l,#track .fb small{display:none}
  #track .fb .s{display:inline}
  .sched{padding:8px 10px}
- #list{flex-direction:row;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -10px;padding:0 10px 2px}
- #list .card{flex:0 0 min(270px,80%);scroll-snap-align:start;padding:8px 10px}
- #list .card .prog,#list .card .meta+.meta{display:none}
- #list .card .meta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+ /* phone: one small chip per bus, all in view with no sideways scrolling; a tap shows that bus's details below */
+ #list{flex-flow:row wrap;gap:4px}
+ #list .none,#list .det{flex:1 0 100%;font-size:12.5px;line-height:1.35;color:var(--mute);padding:0 2px}
+ #list .det strong{color:var(--ink);font-weight:500}
 }
+.chip{--c:var(--out);flex:1 1 35px;max-width:72px;height:32px;padding:0;border:1.5px solid var(--c);border-radius:9px;background:color-mix(in srgb,var(--c) 24%,var(--card));color:var(--ink);font:500 12px/1 Rubik,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.2px;cursor:pointer}
+.chip.loop{--c:var(--loop)}.chip.back{--c:var(--back)}
+.chip.est{border-style:dashed}
+.chip.sel{border-style:solid;font-weight:700;outline:2px solid var(--ink);outline-offset:-1px}
 @media(max-width:899px) and (orientation:landscape) and (max-height:520px){
  main{grid-template-columns:100px minmax(220px,300px) minmax(0,1fr);grid-template-areas:"strip aside map";grid-template-rows:minmax(0,1fr)}
  aside{border-top:0;border-inline-end:1px solid var(--line);overflow:auto;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
- #list{flex-direction:column;overflow:visible;margin:0;padding:0}
- #list .card{flex:none}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -205,13 +217,15 @@ aside{grid-area:aside;overflow:auto;background:var(--panel);border-inline-end:1p
  <button id="theme" class="hbtn" aria-label="מעבר למצב לילה"></button>
 </header>
 <div id="infoBox" class="pop" role="dialog" aria-labelledby="infoT" hidden>
- <b id="infoT">איך מחושב המיקום?</b>
- <p>בנתיב המהיר האוטובוסים לא משדרים מיקום, לכן שם המיקום מחושב לפי זמן נסיעה רגיל (כ־<span id="infoMin">15</span> דקות לכל כיוון) ומסומן בעיגול מקווקו <span class="dash" aria-hidden="true"></span>. <span id="infoDest">באזור התחנות</span> המיקום מתעדכן מדיווחים, בערך כל דקה וחצי.</p>
+ <b id="infoT">איך מוצג המיקום?</b>
+ <p>הדיווחים מגיעים דרך מאגר Open Bus באיחור, לפעמים יותר מ־10 דקות. האיחור כתוב מתחת ל־Live. המתג שעל המפה קובע מה רואים:</p>
+ <p><b>אמיתי:</b> כל אוטובוס במקום האחרון שבאמת דיווח עליו, עם זמן הדיווח. בנתיב המהיר אין דיווחים, ולכן אוטובוסים לא מופיעים שם.</p>
+ <p><b>הערכה:</b> איפה האוטובוס אמור להיות עכשיו. המיקום מחושב מהדיווח האחרון לפי זמן נסיעה רגיל (כ־<span id="infoMin">15</span> דקות לכל כיוון בנתיב המהיר), ואוטובוס שעוד אין ממנו דיווחים מוצג לפי לוח הזמנים. מיקום מחושב מסומן בעיגול מקווקו <span class="dash" aria-hidden="true"></span>.</p>
  <b class="sub">בדיקת תחנות</b>
  <p>בכל פתיחה האפליקציה בודקת את רשימת התחנות מול נתוני משרד התחבורה. אם תחנה נוספה, בוטלה או זזה, תופיע הודעה והמפה תתעדכן. סגירה זמנית (עבודות, אירוע) בדרך כלל לא מופיעה בנתונים, ועליה מודיעים בחלק "עדכונים" בדף הבית של <a href="https://20fl.co.il/" target="_blank" rel="noopener">נתיבים מהירים</a>.</p>
  <p class="chk" id="chk">בודק את התחנות מול נתוני משרד התחבורה…</p>
  <button class="btn" id="infoX">הבנתי</button>
- <small class="ver">גרסה 13.12.2026 · כל הקווים</small>
+ <small class="ver">גרסה 17.12.2026 · כל הקווים</small>
 </div>
 <div id="picker" class="picker" role="dialog" aria-modal="true" aria-labelledby="pkT" hidden>
  <div class="pk">
@@ -233,7 +247,7 @@ aside{grid-area:aside;overflow:auto;background:var(--panel);border-inline-end:1p
   <div id="track"></div>
  </section>
  <aside>
-  <div id="status"><i></i><span id="stxt">מתחבר…</span><span class="pill" id="cnt"></span><button id="info" class="qbtn" aria-label="איך מחושב המיקום?" aria-expanded="false" aria-controls="infoBox"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.3 9.2a2.8 2.8 0 1 1 3.9 2.6c-.8.4-1.2 1-1.2 1.8v.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17.2" r="1.25" fill="currentColor"/></svg></button></div>
+  <div id="status"><button id="refresh" class="rbtn" aria-label="רענון עכשיו" title="רענון עכשיו"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M20.5 3.5v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><i></i><span id="stxt">מתחבר…</span><span class="pill" id="cnt"></span><button id="info" class="qbtn" aria-label="איך מוצג המיקום?" aria-expanded="false" aria-controls="infoBox"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.3 9.2a2.8 2.8 0 1 1 3.9 2.6c-.8.4-1.2 1-1.2 1.8v.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17.2" r="1.25" fill="currentColor"/></svg></button></div>
   <section class="sched" id="sched" aria-label="שעות פעילות ותדירות">
    <div class="now"><span class="lamp"></span><b id="schNow"></b><small id="schSub"></small></div>
    <div class="days" id="days"></div>
@@ -245,6 +259,7 @@ aside{grid-area:aside;overflow:auto;background:var(--panel);border-inline-end:1p
  </aside>
  <div id="mapbox">
   <div id="map" dir="ltr"></div>
+  <div class="vsw" id="vsw" role="group" aria-label="איך להציג את האוטובוסים"><button data-m="real" title="רק המקום האחרון שהאוטובוס באמת דיווח עליו">אמיתי</button><button data-m="est" title="איפה האוטובוס אמור להיות עכשיו, לפי חישוב">הערכה</button></div>
  </div>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -256,7 +271,7 @@ const D={stops:LN.stops,shape:LN.shape};
 const $=s=>document.querySelector(s);
 /* line wording: "לבורסה", "בבורסה", "לראשל״צ" */
 const pre=(c,n)=>c+(n.startsWith('ה')?n.slice(1):n);
-const toDest=pre('ל',LN.name), inDest=pre('ב',LN.name), toHub='ל'+HUB.short;
+const toDest=pre('ל',LN.name), toHub='ל'+HUB.short;
 $('#pick .num').textContent=LN.num;$('#pick .ttl').textContent=LN.name;
 document.title=`קו ${LN.num} · ${LN.name}`;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -359,7 +374,24 @@ const ymd=ms=>fYMD.format(ms);
 const ageTxt=s=>(s=Math.max(0,s))<60?`לפני ${s} שנ׳`:`לפני ${Math.round(s/60)} דק׳`;
 /* ---------- data ---------- */
 let lineRefs=LN.refs.slice(), routeIds=[], gtfsDate='';
-const getJSON=async u=>{const r=await fetch(u);if(!r.ok)throw new Error('HTTP '+r.status);return r.json()};
+/* every request gives up after a while: on iPhone a request left over from before the app went to the background
+   can hang for good, and the next poll would wait for it forever */
+const getJSON=async(u,ms=25000,sig)=>{
+ const c=new AbortController(), t=setTimeout(()=>c.abort(),ms), stop=()=>c.abort();
+ sig?.addEventListener('abort',stop);
+ try{const r=await fetch(u,{signal:c.signal,cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}
+ finally{clearTimeout(t);sig?.removeEventListener('abort',stop)}
+};
+/* Open Bus loads the ministry's location feed minute by minute, often 10 minutes or more behind the clock.
+   The newest loaded minute tells how old the newest data can be. */
+async function feedTime(sig){
+ try{
+  const r=await getJSON(`${API}/siri_snapshots/list?limit=6&order_by=id%20desc`,15000,sig), s=r.find(x=>x.etl_status==='loaded');
+  if(!s)return 0;
+  const[y,mo,d,h,mi]=s.snapshot_id.split('/').map(Number);
+  return Date.UTC(y,mo-1,d,h,mi)+60e3;
+ }catch(e){return 0}
+}
 async function resolveLines(){
  try{
   const r=await getJSON(`${API}/gtfs_routes/list?route_short_name=${LN.num}&date_from=${ymd(Date.now()-14*864e5)}&limit=100&order_by=date%20desc`);
@@ -368,9 +400,9 @@ async function resolveLines(){
  }catch(e){}
 }
 const norm=x=>({ride:x.siri_ride__id,veh:x.siri_ride__vehicle_ref,t:Date.parse(x.recorded_at_time),lat:x.lat,lon:x.lon,b:x.bearing,v:x.velocity,raw:x.distance_from_journey_start,d:null,start:x.siri_ride__scheduled_start_time?Date.parse(x.siri_ride__scheduled_start_time):null});
-async function locs(from,to,limit){
+async function locs(from,to,limit,sig){
  const iso=ms=>new Date(ms).toISOString().replace(/\.\d+Z$/,'Z');
- const res=await Promise.all(lineRefs.map(l=>getJSON(`${API}/siri_vehicle_locations/list?siri_routes__line_ref=${l}&recorded_at_time_from=${iso(from)}&recorded_at_time_to=${iso(to)}&limit=${limit}&order_by=recorded_at_time%20asc`)));
+ const res=await Promise.all(lineRefs.map(l=>getJSON(`${API}/siri_vehicle_locations/list?siri_routes__line_ref=${l}&recorded_at_time_from=${iso(from)}&recorded_at_time_to=${iso(to)}&limit=${limit}&order_by=recorded_at_time%20asc`,45000,sig)));
  return res.flat().map(norm).filter(p=>p.lat&&p.lon&&p.t>=from-60e3&&p.t<=to+60e3);
 }
 
@@ -478,6 +510,16 @@ $('#track').addEventListener('click',e=>{
 /* ---------- buses on map ---------- */
 const marks=new Map();
 let cur=[], sel=null, mode='live';
+/* "real": every bus exactly where it last reported. "est": carried forward to now (see est) */
+let view='real';
+try{if(localStorage.getItem('fl_view')==='est')view='est'}catch(e){}
+function showView(){document.querySelectorAll('#vsw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===view))}
+showView();
+$('#vsw').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b||b.dataset.m===view)return;
+ view=b.dataset.m;try{localStorage.setItem('fl_view',view)}catch(x){}
+ showView();jump=true;lastList=0;
+});
 function place(list,smooth,dt){
  const seen=new Set(), items=[], al=smooth&&!reduce?1-Math.exp(-(dt||16)/450):1;
  for(const b of list){
@@ -496,7 +538,7 @@ function place(list,smooth,dt){
    if(o.cls!==cls){el.className=cls;o.cls=cls}
    if(o.rot!==rot){el.firstChild.style.transform=rot;el.firstChild.style.display=rot?'':'none';o.rot=rot}
   }
-  const tip=ph.t+(b.start?' · '+dep(b):'')+(b.hw?' · מיקום משוער':'');
+  const tip=ph.t+(b.start?' · '+dep(b):'')+(b.real?` · דיווח מ־${fT.format(b.t)}`:b.sch?' · לפי לוח הזמנים':b.hw?' · מיקום משוער':'');
   if(o.tip!==tip){o.m.setTooltipContent(tip);o.tip=tip}
   items.push({veh:b.veh,y:yOf(o.ds),k:ph.k,est:b.hw,tip});
  }
@@ -511,32 +553,49 @@ function select(v,pan){
  place(cur,true,16);
  renderList(cur,refNow());
 }
-$('#list').addEventListener('click',e=>{const c=e.target.closest('.card');if(c)select(c.dataset.v,true)});
+$('#list').addEventListener('click',e=>{const c=e.target.closest('[data-v]');if(c)select(c.dataset.v,true)});
 
 /* ---------- side list ---------- */
 const refNow=()=>Date.now();
 function renderList(list,ref){
  cur=list;
- $('#cnt').textContent=list.length?(list.length===1?'אוטובוס 1 בדרך':`${list.length} אוטובוסים בדרך`):'';
+ $('#cnt').textContent=list.length?(view==='real'?(list.length===1?'אוטובוס 1 מדווח':`${list.length} מדווחים`):list.length===1?'אוטובוס 1 בדרך':`${list.length} אוטובוסים בדרך`):'';
  let html;
  if(!list.length)html=emptyHtml();
+ else if(mob.matches)html=chipsHtml(list,ref);
  else html=[...list].sort((a,b)=>(b.d??0)-(a.d??0)).map(b=>{
   const ph=phase(b.d,b.v), ns=nextStop(b.d), pct=Math.max(0,Math.min(100,(b.d??0)/END*100));
-  const bits=[];
-  if(b.hw)bits.push('מיקום משוער · אין דיווחים מהנתיב המהיר');
+  const bits=[], age=ageTxt(Math.round((ref-b.t)/1000));
+  if(b.sch)bits.push('לפי לוח הזמנים · עוד אין ממנו דיווחים');
+  else if(b.hw)bits.push(onOut(b.d)||onRet(b.d)?'מיקום משוער · אין דיווחים מהנתיב המהיר':'מיקום משוער');
   else if(b.v!=null)bits.push(`${b.v} קמ״ש`);
-  if(mode==='live')bits.push((!b.hw&&b.adv>20?'מיקום משוער · ':'')+'דיווח אחרון '+ageTxt(Math.max(0,Math.round((ref-b.t)/1000))));
+  if(b.real)bits.push(`המקום שדווח ב־${fTS.format(b.t)}`);
+  else if(mode==='live'&&!b.sch)bits.push('דיווח אחרון '+age);
   return `<button class="card${sel===b.veh?' sel':''}" data-v="${esc(b.veh)}">
    <div class="top"><span class="dot ${ph.k}"></span><b>${dep(b)||'אוטובוס'}</b><span class="ph">${ph.t}</span></div>
    <div class="prog"><i class="${ph.k}" style="width:${pct.toFixed(1)}%"></i>${ticks}</div>
-   <div class="meta">${ns&&(b.d??0)>=150?`התחנה הבאה: <strong>${esc(ns.name)}</strong> · עוד ${km(ns.at-(b.d??0))}`:ns?`יציאה לכיוון <strong>${esc(LN.name)}</strong>`:'בסוף המסלול'}</div>
+   <div class="meta">${b.real?`<strong>דיווח ${age}</strong> · `:''}${ns&&(b.d??0)>=150?`התחנה הבאה: <strong>${esc(ns.name)}</strong> · עוד ${km(ns.at-(b.d??0))}`:ns?`יציאה לכיוון <strong>${esc(LN.name)}</strong>`:'בסוף המסלול'}</div>
    <div class="meta">${bits.join(' · ')}</div>
   </button>`;
  }).join('');
  if(html!==lastHtml){$('#list').innerHTML=html;lastHtml=html}
 }
+/* phone list: departure time and stage colour on each chip, the rest for the chosen bus only */
+function chipsHtml(list,ref){
+ const info=b=>{
+  const d=b.d??0, ns=nextStop(d), i=stops.indexOf(ns);
+  const where=ns&&d>=150?`התחנה הבאה: <strong>${i<stops.length-1?i+'. ':''}${esc(ns.name)}</strong> · עוד ${km(ns.at-d)}`:ns?'':'בסוף המסלול';
+  const src=b.real?`דיווח ${ageTxt(Math.round((ref-b.t)/1000))}`:b.sch?'לפי לוח הזמנים':b.hw?'מיקום משוער':'';
+  return[`<strong>${dep(b)||'אוטובוס'}</strong>`,phase(d,b.v).t,where,src].filter(Boolean).join(' · ');
+ };
+ const a=[...list].sort((x,y)=>(x.start??0)-(y.start??0)), on=a.find(b=>b.veh===sel);
+ return a.map(b=>{
+  const ph=phase(b.d,b.v);
+  return `<button class="chip ${ph.k}${b.hw?' est':''}${b===on?' sel':''}" data-v="${esc(b.veh)}" aria-pressed="${b===on}" aria-label="${esc((dep(b)||'אוטובוס')+' · '+ph.t)}">${b.start?fT.format(b.start):LN.num}</button>`;
+ }).join('')+`<div class="det">${on?info(on):'שעת היציאה של כל אוטובוס'}</div>`;
+}
 let lastHtml='';
-function emptyHtml(){return''}
+function emptyHtml(){return view==='real'&&live&&service().i>=0?'<div class="none">אין כרגע אוטובוסים שמדווחים על המיקום שלהם</div>':''}
 
 /* ---------- operating hours (Sun-Thu) ---------- */
 const PER=LN.per, S0=PER[0][0], S1=PER.at(-1)[1];
@@ -565,60 +624,105 @@ function renderSched(){
 renderSched();setInterval(renderSched,30000);
 
 /* ---------- live ---------- */
-let liveBusy=false, live=null;
-const MAXX=150e3;
+let liveBusy=false, live=null, liveGen=0, liveCtl=null, lastPoll=0, lag=0;
 function setStatus(t,state){$('#stxt').textContent=t;$('#status').className=state||''}
-function speedOf(p,q){
- if(q&&p.d!=null&&q.d!=null){const s=(p.t-q.t)/1000;if(s>=20&&s<=300){const v=(p.d-q.d)/s;if(v>=0&&v<30)return v}}
- return p.v!=null?Math.min(30,p.v/3.6):0;
-}
 /* last report from the lot, departure time passed and no report for a minute: it has left */
 const gone=(p,now)=>p.start!=null&&now>p.start+60e3&&now-p.t>60e3;
+/* Pace along the destination stops (m/s, waiting at stops included). Re-measured at every check from this line's rides
+   that just finished the loop; 2.7 is the usual value. Checked on 5 hours of reports from 16.12.2026 with the data
+   12 minutes behind: typical error 220-490 m on 862, 812 and 861, about 1.1 km on 814, whose loop is less regular. */
+const VLOOP=2.7;
+let loopPace=VLOOP;
+/* move a bus s seconds forward from d: highway pace out and back, stop-by-stop pace in between */
+function ahead(d,s){
+ if(d<LOOP0){const t=(LOOP0-d)/VHW;if(s<=t)return d+VHW*s;s-=t;d=LOOP0}
+ if(d<LOOP1){const t=(LOOP1-d)/loopPace;if(s<=t)return d+loopPace*s;s-=t;d=LOOP1}
+ return Math.min(END,d+VHW*s);
+}
+/* The data runs several minutes behind, so each bus is carried forward from its last report to now. */
 function est(p,now){
- const d=p.d??0, el=Math.max(0,now-p.t)/1000;
- let to=d, hw=false;
- const left=d<150&&gone(p,now);
- if(onOut(d)||left){to=Math.min(LOOP0,d+VHW*(left?now-Math.max(p.t,p.start??0):now-p.t)/1000);hw=true}
- else if(onRet(d)){to=Math.min(END,d+VHW*el);hw=true}
- else if(d>=LOOP0-50&&d<LOOP1-40&&p.spd>0)to=Math.min(LOOP1,d+Math.min(p.spd*Math.min(MAXX/1000,el),2500));
- const adv=to-d;
- if(adv<1)return{...p,adv:0,hw:false};
+ const d=p.d??0;
+ if(d<150&&!gone(p,now))return{...p,adv:0,hw:!!p.sch};
+ const from=d<150?Math.max(p.t,p.start??0):p.t, el=Math.max(0,now-from)/1000;
+ const to=ahead(d,el), adv=to-d;
+ const hw=!!p.sch||now-p.t>90e3||onOut(to)||onRet(to);
+ if(adv<1)return{...p,adv:0,hw};
  const q=posAt(to);
  return{...p,lat:q.lat,lon:q.lon,b:q.brg,d:to,adv,hw};
 }
-async function pollLive(){
- if(liveBusy||mode!=='live')return;
- liveBusy=true;
+/* today's departures from the lot, by the timetable */
+function departures(now){
+ const w=new Date(ymd(now)+'T12:00:00Z').getUTCDay();
+ if(!LN.days.includes(w))return[];
+ const[h,m,s]=fTS.format(now).split(':').map(Number), mid=now-(h*3600+m*60+s)*1000-now%1000, out=[];
+ for(const[a,b,f]of PER)for(let t=a;t<b;t+=f)out.push(mid+t*60e3);
+ return out;
+}
+async function pollLive(force){
+ if(mode!=='live')return;
+ if(liveBusy){if(!force)return;liveCtl?.abort()}
+ const gen=++liveGen, ctl=liveCtl=new AbortController();
+ liveBusy=true;lastPoll=Date.now();$('#refresh').classList.add('busy');
  try{
   const now=Date.now();
-  const pts=(await locs(now-35*60e3,now+60e3,8000)).filter(p=>p.t<=now+60e3);
+  const[all,snapT]=await Promise.all([locs(now-55*60e3,now+60e3,8000,ctl.signal),feedTime(ctl.signal)]);
+  if(gen!==liveGen)return;
+  const pts=all.filter(p=>p.t<=now+60e3);
+  /* how far behind the data is: the newest loaded minute, or the newest report of this line */
+  const ptMax=pts.reduce((m,p)=>Math.max(m,p.t),0), feed=Math.min(now,Math.max(ptMax,snapT));
+  if(feed)lag=now-feed;
+  const feedT=now-lag;
   const byR=new Map();
   for(const p of pts){let a=byR.get(p.ride);if(!a)byR.set(p.ride,a=[]);a.push(p)}
-  const byV=new Map();
+  const byV=new Map(), starts=[], paces=[];
   for(const a of byR.values()){
    a.sort((x,y)=>x.t-y.t);track(a);
-   const p=a.at(-1);p.spd=speedOf(p,a.findLast(x=>p.t-x.t>=20e3));
+   const p=a.at(-1);
+   if(p.start)starts.push(p.start);
+   /* a ride reported from the first destination stop to the last one gives today's pace */
+   const inL=a.filter(x=>x.d>=LOOP0-50&&x.d<=LOOP1+50), f=inL[0], z=inL.at(-1);
+   if(f&&f.d<LOOP0+400&&z.d>LOOP1-200&&z.t-f.t>=120e3)paces.push((z.d-f.d)/((z.t-f.t)/1000));
    const c=byV.get(p.veh);if(!c||p.t>c.t)byV.set(p.veh,p);
   }
-  const list=[...byV.values()].filter(p=>{const age=now-p.t;return(age<6*60e3||(age<35*60e3&&(onOut(p.d)||onRet(p.d)||(p.d<150&&gone(p,now)))))&&!(p.d>END-200&&age>120e3)});
-  live={list,at:now};lastList=0;
-  if(mode==='live'){
-   const newest=list.length?Math.min(now,Math.max(...list.map(p=>p.t))):0;
-   setStatus(`Live · נבדק ב־${fTS.format(now)}`,'ok');
+  paces.sort((x,y)=>x-y);
+  loopPace=paces.length?Math.max(1.2,Math.min(6,paces[paces.length>>1])):VLOOP;
+  /* Keep a bus that still reported at the newest data minute, or one that went quiet where buses send nothing:
+     on the highway out, after the last Bursa stop (the ride ends there in the data), or after leaving the lot. */
+  const list=[...byV.values()].filter(p=>{
+   const fa=feedT-p.t, quiet=onOut(p.d)||(p.d>=LOOP1-150&&p.d<END-200)||(p.d<150&&gone(p,now));
+   return(fa<6*60e3||(quiet&&now-p.t<55*60e3))&&!(p.d>END-200&&fa>120e3);
+  });
+  /* Departures newer than the data cannot be in it yet: show them by the timetable until their reports arrive.
+     (A ride shows up in the data a few minutes before it leaves.) */
+  if(lag<90*60e3)for(const s of departures(now)){
+   if(s<=feedT+120e3||s>now||starts.some(x=>Math.abs(x-s)<150e3))continue;
+   const p0=stops[0];
+   list.push({ride:'s'+s,veh:'s'+s,t:s,lat:p0.lat,lon:p0.lon,b:null,v:null,raw:0,d:0,start:s,sch:true});
   }
- }catch(e){setStatus('לא הצלחנו לטעון נתונים – מנסה שוב בעוד רגע','err')}
- finally{liveBusy=false}
+  /* only buses that reported in the last 3 minutes of the data, exactly as reported */
+  const real=[...byV.values()].filter(p=>feedT-p.t<3*60e3).map(p=>({...p,adv:0,hw:false,real:true}));
+  live={list,real,at:now};lastList=0;
+  const lm=Math.round(lag/60e3);
+  setStatus(`Live · ${fTS.format(now)}`,'ok');
+  if(lm>=2)$('#stxt').insertAdjacentHTML('beforeend',`<small>הנתונים באיחור ${lm} דק׳</small>`);
+  $('#status').title=lm>=2?`הנתונים מגיעים באיחור של כ־${lm} דקות. במצב "הערכה" המיקום מחושב קדימה עד עכשיו.`:'';
+ }catch(e){if(gen===liveGen)setStatus('לא הצלחנו לטעון נתונים – מנסה שוב בעוד רגע','err')}
+ finally{if(gen===liveGen){liveBusy=false;$('#refresh').classList.remove('busy')}}
 }
 setInterval(pollLive,15000);
+$('#refresh').addEventListener('click',()=>pollLive(true));
+/* back from the background (iPhone home-screen app): fetch right away */
+const wake=()=>{if(document.visibilityState==='visible'&&Date.now()-lastPoll>10e3)pollLive(true)};
+document.addEventListener('visibilitychange',wake);addEventListener('pageshow',wake);addEventListener('focus',wake);
 
-let lastFrame=0, lastList=0;
+let lastFrame=0, lastList=0, jump=false;
 
 /* ---------- animation loop ---------- */
 function frame(now){
  const dt=Math.min(250,now-lastFrame);
  if(mode==='live'){
-  const t=Date.now(), list=(live?.list||[]).map(p=>est(p,t)).filter(b=>!(b.hw&&b.d>=END-60));
-  place(list,true,dt);
+  const t=Date.now(), list=view==='real'?live?.real||[]:(live?.list||[]).map(p=>est(p,t)).filter(b=>!(b.hw&&b.d>=END-60));
+  place(list,!jump,dt);jump=false;
   if(now-lastList>2000){renderList(list,t);lastList=now}
  }
  lastFrame=now;
@@ -670,7 +774,6 @@ async function checkStops(){
 setInterval(async()=>{await resolveLines();checkStops()},6*3600e3);
 
 $('#infoMin').textContent=Math.round((LN.stops[1].sdt||15000)/VHW/60);
-$('#infoDest').textContent=inDest;
 $('#pick').addEventListener('click',()=>openPicker(true));
 
 /* info popover */
@@ -685,7 +788,8 @@ $('#pick').addEventListener('click',()=>openPicker(true));
  document.addEventListener('click',e=>{if(!box.hidden&&!box.contains(e.target))show(false)});
  document.addEventListener('keydown',e=>{if(e.key==='Escape')show(false)});
 }
-resolveLines().then(()=>{renderList([],Date.now());pollLive();checkStops()});
+renderList([],Date.now());pollLive();
+resolveLines().then(()=>{if(lineRefs.join()!==LN.refs.join())pollLive(true);checkStops()});
 }
 
 /* ---------- start: saved line, or the hub / line picker ---------- */
